@@ -268,9 +268,13 @@ def test_semantic_search_with_a_narrow_filter_still_finds_matching_papers():
 @needs_db
 def test_semantic_search_without_filters_matches_exact_ranking():
     """The vector index (used without filters) and the exact path find the same top papers.
-    Their scores can differ slightly in the last decimals, which may swap near-ties."""
+    Scores can differ in the last decimals, which may swap near-ties; OpenAlex also lists a
+    few works twice (e.g. preprint and conference version), so titles are compared."""
     from app.services import papers
 
-    fast = {p["id"] for p in papers.search("knowledge graph embeddings", "semantic", limit=5)}
-    exact = {p["id"] for p in papers.search("knowledge graph embeddings", "semantic", year_from=1900, limit=5)}
+    def titles(rows):
+        return {p["title"].lower() for p in rows}
+
+    fast = titles(papers.search("knowledge graph embeddings", "semantic", limit=5))
+    exact = titles(papers.search("knowledge graph embeddings", "semantic", year_from=1900, limit=5))
     assert fast == exact

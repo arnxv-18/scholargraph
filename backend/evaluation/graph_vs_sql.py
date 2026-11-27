@@ -103,11 +103,14 @@ def _time(fn, runs: int) -> float:
 
 
 def _neo4j_server_ms(cypher: str, params: dict, runs: int) -> float:
-    """Server-side time reported by Neo4j (excludes the network round trip)."""
+    """Server-side time reported by Neo4j (excludes the network round trip). Every row is
+    fetched first, so the engine does the same work as in the client-timed runs."""
     samples = []
     with get_driver().session() as s:
         for _ in range(runs):
-            summary = s.run(cypher, params).consume()
+            result = s.run(cypher, params)
+            result.fetch(10**9)
+            summary = result.consume()
             samples.append(summary.result_available_after + summary.result_consumed_after)
     return statistics.median(samples)
 

@@ -183,7 +183,9 @@ def _miss_reason(d: dict) -> str:
         return (f"The query is correct in form, but it returned at most {m.group(1)} rows while the full answer "
                 f"has {d['gold_answers']}, so the list was cut off.")
     if re.search(r"title\)?\s+CONTAINS", d.get("cypher", ""), re.IGNORECASE):
-        return "The title was matched with CONTAINS, which also picked up papers with similar titles."
+        extra = (f" Their results filled the {m.group(1)}-row limit before all the reference answers were returned."
+                 if m and d["gold_answers"] > int(m.group(1)) - 5 else "")
+        return "The title was matched with CONTAINS, which also picked up papers with similar titles." + extra
     return "The query returned a different set of results from the reference query."
 
 
@@ -252,8 +254,9 @@ def write_markdown(r: dict) -> None:
 
     gd = r["guard"]
     L += ["## 4. Read-only safety", "",
-          f"The validator rejected {gd['blocked']} of {gd['unsafe_total']} unsafe test queries (writes, deletes, APOC, GDS "
-          f"and DBMS procedures, multiple statements, `LOAD CSV` and others) and accepted {gd['allowed']} of "
+          f"The validator rejected {gd['blocked']} of {gd['unsafe_total']} unsafe or malformed test queries "
+          f"(writes, deletes, APOC, GDS and DBMS procedures, multiple statements, `LOAD CSV` and others) "
+          f"and accepted {gd['allowed']} of "
           f"{gd['safe_total']} safe ones. As a second safeguard, queries run in a read-only transaction; "
           "`tests/test_graph_integrity.py` confirms that Neo4j refuses a write inside one. Each query is also limited to "
           f"{cfg['query_timeout_s']:g} seconds and {cfg['max_query_rows']} rows.", ""]

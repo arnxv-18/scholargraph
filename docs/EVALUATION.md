@@ -115,7 +115,7 @@ MATCH (a:Author)-[r:COAUTHOR]-(b:Author) WHERE toLower(a.name) CONTAINS 'yoshua 
 MATCH (p:Paper)-[:CITES]->(t:Paper) WHERE toLower(t.title) CONTAINS 'semi-supervised classification with graph convolutional networks' RETURN p.title AS paper, p.year AS year, p.citedBy AS citations ORDER BY citations DESC LIMIT 25
 ```
 
-**Which papers does 'Graph Attention Networks' cite?** (46% of 26 reference answers found). The title was matched with CONTAINS, which also picked up papers with similar titles.
+**Which papers does 'Graph Attention Networks' cite?** (46% of 26 reference answers found). The title was matched with CONTAINS, which also picked up papers with similar titles. Their results filled the 25-row limit before all the reference answers were returned.
 
 ```cypher
 MATCH (p:Paper)-[:CITES]->(cited:Paper) WHERE toLower(p.title) CONTAINS 'graph attention networks' RETURN cited.title AS paper, cited.year AS year, cited.citedBy AS citations ORDER BY citations DESC LIMIT 25
@@ -123,7 +123,7 @@ MATCH (p:Paper)-[:CITES]->(cited:Paper) WHERE toLower(p.title) CONTAINS 'graph a
 
 ## 4. Read-only safety
 
-The validator rejected 25 of 25 unsafe test queries (writes, deletes, APOC, GDS and DBMS procedures, multiple statements, `LOAD CSV` and others) and accepted 13 of 13 safe ones. As a second safeguard, queries run in a read-only transaction; `tests/test_graph_integrity.py` confirms that Neo4j refuses a write inside one. Each query is also limited to 15 seconds and 200 rows.
+The validator rejected 25 of 25 unsafe or malformed test queries (writes, deletes, APOC, GDS and DBMS procedures, multiple statements, `LOAD CSV` and others) and accepted 13 of 13 safe ones. As a second safeguard, queries run in a read-only transaction; `tests/test_graph_integrity.py` confirms that Neo4j refuses a write inside one. Each query is also limited to 15 seconds and 200 rows.
 
 ## 5. Graph database compared with a relational database
 
@@ -131,10 +131,10 @@ The same papers, authors, authorship and citation data were loaded into normalis
 
 | Query | Same results | Average result size | Neo4j client (ms) | Neo4j engine (ms) | SQLite (ms) | Cypher lines | SQL lines | SQL joins |
 |---|:-:|---:|---:|---:|---:|---:|---:|---:|
-| Co-authors (1 hop) | yes | 44.2 | 1.67 | 0.0 | 0.03 | 3 | 4 | 1 |
-| Co-authors of co-authors (2 hops) | yes | 185.2 | 4.11 | 1.0 | 0.37 | 4 | 7 | 3 |
-| Papers reachable within 3 citation hops | yes | 368.1 | 6.08 | 1.0 | 2.82 | 2 | 8 | 1 |
-| Co-cited papers (2 hops, aggregated) | yes | 207.8 | 4.84 | 1.0 | 0.38 | 3 | 4 | 1 |
+| Co-authors (1 hop) | yes | 44.2 | 1.94 | 0.0 | 0.03 | 3 | 4 | 1 |
+| Co-authors of co-authors (2 hops) | yes | 185.2 | 5.21 | 1.0 | 0.31 | 4 | 7 | 3 |
+| Papers reachable within 3 citation hops | yes | 368.1 | 6.33 | 1.0 | 2.67 | 2 | 8 | 1 |
+| Co-cited papers (2 hops, aggregated) | yes | 207.8 | 4.83 | 1.0 | 0.37 | 3 | 4 | 1 |
 
 At this size (1,391 papers) both databases answer in a few milliseconds, and SQLite is faster because it avoids the network. The more important difference is in how the queries are written and how their cost grows. In SQL, each additional hop is another join of the authorship or citation table with itself, or a recursive query. In Cypher it is one more step in the pattern, which Neo4j answers by following stored links from the records already found. Whether, and at what size, this makes Neo4j faster was not measured here; it would need a much larger graph and is left as future work.
 
@@ -144,12 +144,12 @@ Times for the main operations, measured in the backend's service layer on a lapt
 
 | Operation | Median (ms) | 95th percentile (ms) |
 |---|---:|---:|
-| Full-text entity search | 4.0 | 8.4 |
-| Neighbourhood (1 hop, up to 60 nodes) | 17.0 | 24.3 |
-| Shortest paths between two entities | 1.4 | 2.1 |
-| Semantic search (embed + vector index) | 12.5 | 15.8 |
-| Related papers (5 graph queries) | 12.6 | 35.1 |
-| Dashboard overview | 33.4 | 40.9 |
-| Louvain clusters summary | 6.9 | 11.8 |
+| Full-text entity search | 3.2 | 5.7 |
+| Neighbourhood (1 hop, up to 60 nodes) | 17.1 | 20.7 |
+| Shortest paths between two entities | 1.9 | 2.2 |
+| Semantic search (embed + vector index) | 12.7 | 15.8 |
+| Related papers (5 graph queries) | 15.6 | 23.8 |
+| Dashboard overview | 34.8 | 44.4 |
+| Louvain clusters summary | 6.0 | 8.4 |
 
 Performance on graphs of different sizes was not measured.

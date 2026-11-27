@@ -47,8 +47,9 @@ def search(q: str, mode: str = "semantic", year_from: int | None = None,
     elif mode == "semantic":
         params["vec"] = embed(q)
         if year_from is None and year_to is None and not topic:
-            # no filters: approximate nearest neighbours from the vector index
-            params["k"] = limit
+            # no filters: approximate nearest neighbours from the vector index. The index is
+            # approximate, so ask it for more candidates than needed and keep the best `limit`.
+            params["k"] = max(limit * 5, 50)
             source = "CALL db.index.vector.queryNodes('paper_embedding', $k, $vec) YIELD node AS p, score"
         else:
             # Filters first, then exact similarity over the matching papers only. Filtering

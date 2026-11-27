@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27 06:16 UTC",
+  "generated_at": "2026-11-27 11:50 UTC",
   "settings": {
     "graph_vs_sql_runs": 15,
     "graph_vs_sql_starts": 8,
@@ -144,7 +144,7 @@
       "name": "Co-authors (1 hop)",
       "results_identical": true,
       "avg_result_size": 44.2,
-      "neo4j_ms": 1.67,
+      "neo4j_ms": 1.94,
       "neo4j_server_ms": 0.0,
       "sqlite_ms": 0.03,
       "cypher_lines": 3,
@@ -157,9 +157,9 @@
       "name": "Co-authors of co-authors (2 hops)",
       "results_identical": true,
       "avg_result_size": 185.2,
-      "neo4j_ms": 4.11,
+      "neo4j_ms": 5.21,
       "neo4j_server_ms": 1.0,
-      "sqlite_ms": 0.37,
+      "sqlite_ms": 0.31,
       "cypher_lines": 4,
       "sql_lines": 7,
       "sql_joins": 3,
@@ -170,9 +170,9 @@
       "name": "Papers reachable within 3 citation hops",
       "results_identical": true,
       "avg_result_size": 368.1,
-      "neo4j_ms": 6.08,
+      "neo4j_ms": 6.33,
       "neo4j_server_ms": 1.0,
-      "sqlite_ms": 2.82,
+      "sqlite_ms": 2.67,
       "cypher_lines": 2,
       "sql_lines": 8,
       "sql_joins": 1,
@@ -183,9 +183,9 @@
       "name": "Co-cited papers (2 hops, aggregated)",
       "results_identical": true,
       "avg_result_size": 207.8,
-      "neo4j_ms": 4.84,
+      "neo4j_ms": 4.83,
       "neo4j_server_ms": 1.0,
-      "sqlite_ms": 0.38,
+      "sqlite_ms": 0.37,
       "cypher_lines": 3,
       "sql_lines": 4,
       "sql_joins": 1,
@@ -196,38 +196,38 @@
   "latency": [
     {
       "operation": "Full-text entity search",
-      "p50_ms": 4.0,
-      "p95_ms": 8.4
+      "p50_ms": 3.2,
+      "p95_ms": 5.7
     },
     {
       "operation": "Neighbourhood (1 hop, up to 60 nodes)",
-      "p50_ms": 17.0,
-      "p95_ms": 24.3
+      "p50_ms": 17.1,
+      "p95_ms": 20.7
     },
     {
       "operation": "Shortest paths between two entities",
-      "p50_ms": 1.4,
-      "p95_ms": 2.1
+      "p50_ms": 1.9,
+      "p95_ms": 2.2
     },
     {
       "operation": "Semantic search (embed + vector index)",
-      "p50_ms": 12.5,
+      "p50_ms": 12.7,
       "p95_ms": 15.8
     },
     {
       "operation": "Related papers (5 graph queries)",
-      "p50_ms": 12.6,
-      "p95_ms": 35.1
+      "p50_ms": 15.6,
+      "p95_ms": 23.8
     },
     {
       "operation": "Dashboard overview",
-      "p50_ms": 33.4,
-      "p95_ms": 40.9
+      "p50_ms": 34.8,
+      "p95_ms": 44.4
     },
     {
       "operation": "Louvain clusters summary",
-      "p50_ms": 6.9,
-      "p95_ms": 11.8
+      "p50_ms": 6.0,
+      "p95_ms": 8.4
     }
   ],
   "text_to_cypher": {
