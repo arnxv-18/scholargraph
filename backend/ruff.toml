@@ -1,0 +1,7 @@
+line-length = 130
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "B", "UP", "SIM"]
+# long literal strings (benchmark questions, Cypher) read better unwrapped
+per-file-ignores = { "evaluation/benchmark.py" = ["E501"], "tests/*" = ["E501"] }

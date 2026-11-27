@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/* ScholarGraph design tokens: warm editorial palette (ivory, charcoal, forest green) */
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-paper: #f7f5f0;      /* page background (ivory) */
+  --color-surface: #fffefb;    /* panels */
+  --color-sunken: #f0ede5;     /* subtle fills, table heads */
+  --color-line: #e3ded3;       /* hairline borders */
+  --color-line-strong: #cdc6b8;
+  --color-ink: #1c201e;        /* primary text */
+  --color-ink-2: #3a413d;      /* secondary text */
+  --color-muted: #6a716b;      /* meta text */
+  --color-faint: #989d97;
+  --color-accent: #2d5b4a;     /* forest green */
+  --color-accent-strong: #234838;
+  --color-accent-soft: #e5ede8;
+  --color-danger: #9a3d31;
+  --color-danger-soft: #f6e7e3;
+  --color-warn: #7d6220;
+  --color-warn-soft: #f5eedb;
+}
+
+body {
+  @apply bg-paper font-sans text-ink antialiased;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+}
+
+@utility panel {
+  @apply rounded-md border border-line bg-surface;
+}
+
+/* small sentence-case label for a section or field */
+@utility caption {
+  @apply text-[13px] font-medium text-muted;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-white hover:bg-accent-strong;
+}
+@utility btn-secondary {
+  @apply btn border border-line-strong bg-surface text-ink-2 hover:border-ink-2 hover:text-ink;
+}
+@utility btn-quiet {
+  @apply btn px-2 text-muted hover:bg-sunken hover:text-ink;
+}
+
+@utility field {
+  @apply w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent-soft focus:outline-none disabled:bg-sunken;
+}
+
+@utility tag {
+  @apply inline-flex items-center rounded-sm border border-line bg-sunken px-1.5 py-0.5 text-[11.5px] leading-tight text-ink-2;
+}
+
+@utility link {
+  @apply text-ink decoration-line-strong underline-offset-4 hover:text-accent hover:underline;
+}
+
+/* readable long-form answers */
+.prose-answer { @apply text-[15px] leading-7 text-ink-2; }
+.prose-answer p { @apply mb-3; }
+.prose-answer ul { @apply mb-3 list-disc space-y-1 pl-5 marker:text-faint; }
+.prose-answer ol { @apply mb-3 list-decimal space-y-1 pl-5 marker:text-faint; }
+.prose-answer strong { @apply font-semibold text-ink; }
+.prose-answer h1, .prose-answer h2, .prose-answer h3 { @apply mt-4 mb-1.5 font-serif text-lg font-semibold text-ink; }
+.prose-answer code { @apply rounded-sm bg-sunken px-1 font-mono text-[13px]; }
+
+.num { font-variant-numeric: tabular-nums; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--color-line-strong); border-radius: 6px; border: 2px solid var(--color-paper); }

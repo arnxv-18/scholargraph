@@ -1,0 +1,440 @@
+{
+  "generated_at": "2026-11-27 06:16 UTC",
+  "settings": {
+    "graph_vs_sql_runs": 15,
+    "graph_vs_sql_starts": 8,
+    "latency_runs": 20,
+    "query_timeout_s": 15.0,
+    "max_query_rows": 200
+  },
+  "graph": {
+    "nodes": {
+      "Paper": 1391,
+      "Venue": 325,
+      "Topic": 358,
+      "Keyword": 4162,
+      "Author": 5555,
+      "Institution": 1012
+    },
+    "relationships": {
+      "PUBLISHED_IN": 1378,
+      "ABOUT": 4173,
+      "HAS_KEYWORD": 7837,
+      "WROTE": 7020,
+      "AFFILIATED_WITH": 6035,
+      "CITES": 16489,
+      "SIMILAR_TO": 4577,
+      "COAUTHOR": 18720
+    },
+    "papers_without_authors": 17,
+    "papers_without_citation_links": 129,
+    "ingest": {
+      "before_expansion": {
+        "papers": 1092,
+        "references": 88305,
+        "internal_citations": 4294
+      },
+      "after_expansion": {
+        "papers": 1391,
+        "references": 102798,
+        "internal_citations": 16489
+      }
+    }
+  },
+  "guard": {
+    "safe_total": 13,
+    "allowed": 13,
+    "unsafe_total": 25,
+    "blocked": 25
+  },
+  "semantic_search": {
+    "k": 10,
+    "queries": 12,
+    "precision_at_k": 0.917,
+    "keyword_precision_at_k": 0.758,
+    "per_query": [
+      {
+        "query": "neural networks that learn from graph-structured data",
+        "relevant_in_corpus": 356,
+        "semantic_p_at_k": 1.0,
+        "keyword_p_at_k": 0.9,
+        "keyword_results": 10
+      },
+      {
+        "query": "suggesting items to users based on their past interactions",
+        "relevant_in_corpus": 194,
+        "semantic_p_at_k": 1.0,
+        "keyword_p_at_k": 1.0,
+        "keyword_results": 10
+      },
+      {
+        "query": "predicting missing links between nodes in a network",
+        "relevant_in_corpus": 156,
+        "semantic_p_at_k": 0.9,
+        "keyword_p_at_k": 0.7,
+        "keyword_results": 10
+      },
+      {
+        "query": "storing entities and relations as triples for reasoning",
+        "relevant_in_corpus": 150,
+        "semantic_p_at_k": 1.0,
+        "keyword_p_at_k": 0.7,
+        "keyword_results": 10
+      },
+      {
+        "query": "giving language models access to retrieved documents when generating answers",
+        "relevant_in_corpus": 335,
+        "semantic_p_at_k": 1.0,
+        "keyword_p_at_k": 0.7,
+        "keyword_results": 10
+      },
+      {
+        "query": "very large pretrained transformer models for text",
+        "relevant_in_corpus": 550,
+        "semantic_p_at_k": 0.9,
+        "keyword_p_at_k": 0.6,
+        "keyword_results": 10
+      },
+      {
+        "query": "learning low-dimensional vector representations of nodes",
+        "relevant_in_corpus": 199,
+        "semantic_p_at_k": 0.7,
+        "keyword_p_at_k": 0.8,
+        "keyword_results": 10
+      },
+      {
+        "query": "deep convolutional networks for recognising objects in images",
+        "relevant_in_corpus": 255,
+        "semantic_p_at_k": 0.9,
+        "keyword_p_at_k": 0.9,
+        "keyword_results": 10
+      },
+      {
+        "query": "teaching chatbots to follow human instructions with feedback",
+        "relevant_in_corpus": 573,
+        "semantic_p_at_k": 1.0,
+        "keyword_p_at_k": 0.9,
+        "keyword_results": 10
+      },
+      {
+        "query": "querying property graphs with a declarative language",
+        "relevant_in_corpus": 241,
+        "semantic_p_at_k": 1.0,
+        "keyword_p_at_k": 0.7,
+        "keyword_results": 10
+      },
+      {
+        "query": "molecules and proteins modelled as graphs",
+        "relevant_in_corpus": 37,
+        "semantic_p_at_k": 0.6,
+        "keyword_p_at_k": 0.4,
+        "keyword_results": 10
+      },
+      {
+        "query": "social network analysis and community detection",
+        "relevant_in_corpus": 125,
+        "semantic_p_at_k": 1.0,
+        "keyword_p_at_k": 0.8,
+        "keyword_results": 10
+      }
+    ]
+  },
+  "graph_vs_relational": [
+    {
+      "name": "Co-authors (1 hop)",
+      "results_identical": true,
+      "avg_result_size": 44.2,
+      "neo4j_ms": 1.67,
+      "neo4j_server_ms": 0.0,
+      "sqlite_ms": 0.03,
+      "cypher_lines": 3,
+      "sql_lines": 4,
+      "sql_joins": 1,
+      "cypher": "MATCH (a:Author {id: $id})-[:WROTE]->(:Paper)<-[:WROTE]-(c:Author)\nWHERE c <> a\nRETURN DISTINCT c.id AS id",
+      "sql": "SELECT DISTINCT w2.author_id\nFROM wrote w1\nJOIN wrote w2 ON w1.paper_id = w2.paper_id\nWHERE w1.author_id = ? AND w2.author_id <> w1.author_id"
+    },
+    {
+      "name": "Co-authors of co-authors (2 hops)",
+      "results_identical": true,
+      "avg_result_size": 185.2,
+      "neo4j_ms": 4.11,
+      "neo4j_server_ms": 1.0,
+      "sqlite_ms": 0.37,
+      "cypher_lines": 4,
+      "sql_lines": 7,
+      "sql_joins": 3,
+      "cypher": "MATCH (a:Author {id: $id})-[:WROTE]->(:Paper)<-[:WROTE]-(x:Author)\nMATCH (x)-[:WROTE]->(:Paper)<-[:WROTE]-(c:Author)\nWHERE c <> a\nRETURN DISTINCT c.id AS id",
+      "sql": "SELECT DISTINCT w4.author_id\nFROM wrote w1\nJOIN wrote w2 ON w1.paper_id = w2.paper_id\nJOIN wrote w3 ON w2.author_id = w3.author_id\nJOIN wrote w4 ON w3.paper_id = w4.paper_id\nWHERE w1.author_id = ? AND w2.author_id <> w1.author_id\n  AND w4.author_id <> w3.author_id AND w4.author_id <> w1.author_id"
+    },
+    {
+      "name": "Papers reachable within 3 citation hops",
+      "results_identical": true,
+      "avg_result_size": 368.1,
+      "neo4j_ms": 6.08,
+      "neo4j_server_ms": 1.0,
+      "sqlite_ms": 2.82,
+      "cypher_lines": 2,
+      "sql_lines": 8,
+      "sql_joins": 1,
+      "cypher": "MATCH (p:Paper {id: $id})-[:CITES*1..3]->(q:Paper)\nRETURN DISTINCT q.id AS id",
+      "sql": "WITH RECURSIVE reach(id, depth) AS (\n  SELECT dst, 1 FROM cites WHERE src = ?\n  UNION\n  SELECT c.dst, r.depth + 1\n  FROM cites c JOIN reach r ON c.src = r.id\n  WHERE r.depth < 3\n)\nSELECT DISTINCT id FROM reach"
+    },
+    {
+      "name": "Co-cited papers (2 hops, aggregated)",
+      "results_identical": true,
+      "avg_result_size": 207.8,
+      "neo4j_ms": 4.84,
+      "neo4j_server_ms": 1.0,
+      "sqlite_ms": 0.38,
+      "cypher_lines": 3,
+      "sql_lines": 4,
+      "sql_joins": 1,
+      "cypher": "MATCH (p:Paper {id: $id})<-[:CITES]-(:Paper)-[:CITES]->(q:Paper)\nWHERE q <> p\nRETURN DISTINCT q.id AS id",
+      "sql": "SELECT DISTINCT c2.dst\nFROM cites c1\nJOIN cites c2 ON c1.src = c2.src\nWHERE c1.dst = ? AND c2.dst <> c1.dst"
+    }
+  ],
+  "latency": [
+    {
+      "operation": "Full-text entity search",
+      "p50_ms": 4.0,
+      "p95_ms": 8.4
+    },
+    {
+      "operation": "Neighbourhood (1 hop, up to 60 nodes)",
+      "p50_ms": 17.0,
+      "p95_ms": 24.3
+    },
+    {
+      "operation": "Shortest paths between two entities",
+      "p50_ms": 1.4,
+      "p95_ms": 2.1
+    },
+    {
+      "operation": "Semantic search (embed + vector index)",
+      "p50_ms": 12.5,
+      "p95_ms": 15.8
+    },
+    {
+      "operation": "Related papers (5 graph queries)",
+      "p50_ms": 12.6,
+      "p95_ms": 35.1
+    },
+    {
+      "operation": "Dashboard overview",
+      "p50_ms": 33.4,
+      "p95_ms": 40.9
+    },
+    {
+      "operation": "Louvain clusters summary",
+      "p50_ms": 6.9,
+      "p95_ms": 11.8
+    }
+  ],
+  "text_to_cypher": {
+    "model": "gemini-3.5-flash-lite, gemini-3.6-flash",
+    "questions": 22,
+    "validity_rate": 1.0,
+    "execution_accuracy": 0.864,
+    "details": [
+      {
+        "question": "Who wrote the paper 'Graph Attention Networks'?",
+        "gold_answers": 5,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (a:Author)-[:WROTE]->(p:Paper) WHERE toLower(p.title) CONTAINS 'graph attention networks' RETURN a.name AS author, p.title AS paper, p.year AS year LIMIT 25",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "In which year was 'Attention Is All You Need' published?",
+        "gold_answers": 1,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (p:Paper) WHERE toLower(p.title) CONTAINS 'attention is all you need' RETURN p.title AS paper, p.year AS year LIMIT 1",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "How many papers are in the graph?",
+        "gold_answers": 1,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (p:Paper) RETURN count(p) AS totalPapers LIMIT 25",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "Which 5 papers have the highest PageRank?",
+        "gold_answers": 5,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (p:Paper) RETURN p.title AS title, p.pagerank AS pagerank, p.year AS year, p.citedBy AS citations ORDER BY p.pagerank DESC LIMIT 5",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "Which 5 papers have the most global citations?",
+        "gold_answers": 5,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (p:Paper) RETURN p.title AS paper, p.year AS year, p.citedBy AS citations ORDER BY citations DESC LIMIT 5",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "Which author wrote the most papers in the graph? Give the top 3.",
+        "gold_answers": 3,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (a:Author)-[:WROTE]->(p:Paper) RETURN a.name AS author, count(p) AS papers ORDER BY papers DESC LIMIT 3",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "List the co-authors of Yoshua Bengio.",
+        "gold_answers": 51,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (a:Author)-[r:COAUTHOR]-(b:Author) WHERE toLower(a.name) CONTAINS 'yoshua bengio' RETURN b.name AS coauthor, r.weight AS shared_papers ORDER BY shared_papers DESC LIMIT 25",
+        "valid": true,
+        "recall": 0.49,
+        "correct": false
+      },
+      {
+        "question": "Which institution is Jure Leskovec affiliated with?",
+        "gold_answers": 2,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (a:Author)-[:AFFILIATED_WITH]->(i:Institution) WHERE toLower(a.name) CONTAINS 'jure leskovec' RETURN a.name AS author, i.name AS institution, i.country AS country LIMIT 25",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "Which papers in the graph cite 'Semi-Supervised Classification with Graph Convolutional Networks'?",
+        "gold_answers": 212,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (p:Paper)-[:CITES]->(t:Paper) WHERE toLower(t.title) CONTAINS 'semi-supervised classification with graph convolutional networks' RETURN p.title AS paper, p.year AS year, p.citedBy AS citations ORDER BY citations DESC LIMIT 25",
+        "valid": true,
+        "recall": 0.118,
+        "correct": false
+      },
+      {
+        "question": "Which papers does 'Graph Attention Networks' cite?",
+        "gold_answers": 26,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (p:Paper)-[:CITES]->(cited:Paper) WHERE toLower(p.title) CONTAINS 'graph attention networks' RETURN cited.title AS paper, cited.year AS year, cited.citedBy AS citations ORDER BY citations DESC LIMIT 25",
+        "valid": true,
+        "recall": 0.462,
+        "correct": false
+      },
+      {
+        "question": "In which venue was 'Deep Residual Learning for Image Recognition' published?",
+        "gold_answers": 2,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (p:Paper)-[:PUBLISHED_IN]->(v:Venue) WHERE toLower(p.title) CONTAINS 'deep residual learning for image recognition' RETURN p.title AS paper, v.name AS venue, v.type AS venue_type LIMIT 25",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "How many papers were published in 2021?",
+        "gold_answers": 1,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (p:Paper) WHERE p.year = 2021 RETURN count(p) AS papers",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "Which 5 countries have the most papers, by author institution?",
+        "gold_answers": 5,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (i:Institution)<-[:AFFILIATED_WITH]-(:Author)-[:WROTE]->(p:Paper) WHERE i.country IS NOT NULL RETURN i.country AS country, count(DISTINCT p) AS papers ORDER BY papers DESC LIMIT 5",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "Which 5 institutions have the most papers?",
+        "gold_answers": 5,
+        "model": "gemini-3.5-flash-lite",
+        "cypher": "MATCH (i:Institution)<-[:AFFILIATED_WITH]-(:Author)-[:WROTE]->(p:Paper) RETURN i.name AS institution, count(DISTINCT p) AS papers ORDER BY papers DESC LIMIT 5",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "What topics is the paper 'BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding' about?",
+        "gold_answers": 3,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (p:Paper)-[r:ABOUT]->(t:Topic) WHERE toLower(p.title) CONTAINS 'bert: pre-training of deep bidirectional transformers' RETURN t.name AS topic, t.subfield AS subfield, t.field AS field, r.score AS score ORDER BY score DESC LIMIT 25",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "Which authors have co-authored with Thomas Kipf?",
+        "gold_answers": 9,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (a:Author)-[r:COAUTHOR]-(b:Author)\nWHERE toLower(a.name) CONTAINS 'thomas kipf'\nRETURN b.name AS coauthor, r.weight AS sharedPapers\nORDER BY sharedPapers DESC\nLIMIT 25",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "Which 5 authors have the highest collaboration PageRank?",
+        "gold_answers": 5,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (a:Author) RETURN a.name AS author, a.pagerank AS pagerank ORDER BY pagerank DESC LIMIT 5",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "How many papers did Kaiming He write in this graph?",
+        "gold_answers": 1,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (a:Author)-[:WROTE]->(p:Paper) WHERE toLower(a.name) CONTAINS 'kaiming he' RETURN a.name AS author, count(DISTINCT p) AS paperCount LIMIT 25",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "Which 5 papers about recommender systems have the most citations?",
+        "gold_answers": 5,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (p:Paper)-[:ABOUT]->(t:Topic) WHERE toLower(t.name) CONTAINS 'recommend' RETURN DISTINCT p.title AS paper, p.year AS year, p.citedBy AS citations ORDER BY citations DESC LIMIT 5",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "Which papers are most similar to 'Graph Attention Networks' according to SIMILAR_TO edges?",
+        "gold_answers": 6,
+        "model": "gemini-3.6-flash",
+        "cypher": "MATCH (p1:Paper)-[r:SIMILAR_TO]-(p2:Paper) WHERE toLower(p1.title) CONTAINS 'graph attention networks' RETURN p2.title AS paper, p2.year AS year, r.score AS similarity_score, p2.citedBy AS citations ORDER BY similarity_score DESC LIMIT 25",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "Who are the authors of the most cited paper published after 2020?",
+        "gold_answers": 11,
+        "model": "gemini-3.5-flash-lite",
+        "cypher": "MATCH (p:Paper)<-[:WROTE]-(a:Author) WHERE p.year > 2020 RETURN p.title AS paper, p.year AS year, p.citedBy AS citations, collect(a.name) AS authors ORDER BY p.citedBy DESC LIMIT 1",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      },
+      {
+        "question": "Which venues published the most papers? Give the top 3.",
+        "gold_answers": 3,
+        "model": "gemini-3.5-flash-lite",
+        "cypher": "MATCH (v:Venue)<-[:PUBLISHED_IN]-(p:Paper) RETURN v.name AS venue, count(p) AS papers ORDER BY papers DESC LIMIT 3",
+        "valid": true,
+        "recall": 1.0,
+        "correct": true
+      }
+    ],
+    "replayed_note": "The queries above were generated by Gemini on 2026-11-27. After a later fix to the similarity links, the saved queries were replayed against the corrected graph without calling Gemini again; the pass or fail result of every question was unchanged."
+  }
+}

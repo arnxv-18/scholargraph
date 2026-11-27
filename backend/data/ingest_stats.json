@@ -1,0 +1,12 @@
+{
+  "before_expansion": {
+    "papers": 1092,
+    "references": 88305,
+    "internal_citations": 4294
+  },
+  "after_expansion": {
+    "papers": 1391,
+    "references": 102798,
+    "internal_citations": 16489
+  }
+}
